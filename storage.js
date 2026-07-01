@@ -8,6 +8,12 @@
    - Export/Import functionality
    ========================================================================== */
 
+const extensionApi = globalThis.extensionApi;
+
+if (!extensionApi) {
+  throw new Error('StorageManager requires WebExtensions APIs.');
+}
+
 /**
  * StorageManager - Unified interface for all persistence operations
  */
@@ -20,7 +26,7 @@ const StorageManager = {
   
   async addToHistory(item) {
     try {
-      const { history = [] } = await chrome.storage.local.get('history');
+      const { history = [] } = await extensionApi.storage.local.get('history');
       
       const historyEntry = {
         id: item.identifier,
@@ -34,7 +40,7 @@ const StorageManager = {
       const filtered = history.filter(h => h.id !== item.identifier);
       const updated = [historyEntry, ...filtered].slice(0, this.MAX_HISTORY_ITEMS);
       
-      await chrome.storage.local.set({ history: updated });
+      await extensionApi.storage.local.set({ history: updated });
       return updated;
     } catch (error) {
       console.error('Failed to add to history:', error);
@@ -44,7 +50,7 @@ const StorageManager = {
   
   async getHistory() {
     try {
-      const { history = [] } = await chrome.storage.local.get('history');
+      const { history = [] } = await extensionApi.storage.local.get('history');
       return history;
     } catch (error) {
       console.error('Failed to get history:', error);
@@ -54,7 +60,7 @@ const StorageManager = {
   
   async clearHistory() {
     try {
-      await chrome.storage.local.set({ history: [] });
+      await extensionApi.storage.local.set({ history: [] });
     } catch (error) {
       console.error('Failed to clear history:', error);
     }
@@ -64,7 +70,7 @@ const StorageManager = {
   
   async addToFavorites(item) {
     try {
-      const { favorites = [] } = await chrome.storage.sync.get('favorites');
+      const { favorites = [] } = await extensionApi.storage.sync.get('favorites');
       
       if (favorites.some(f => f.id === item.identifier)) {
         return { success: false, reason: 'already_exists', favorites };
@@ -84,7 +90,7 @@ const StorageManager = {
       };
       
       const updated = [favoriteEntry, ...favorites];
-      await chrome.storage.sync.set({ favorites: updated });
+      await extensionApi.storage.sync.set({ favorites: updated });
       
       return { success: true, favorites: updated };
     } catch (error) {
@@ -95,9 +101,9 @@ const StorageManager = {
   
   async removeFromFavorites(identifier) {
     try {
-      const { favorites = [] } = await chrome.storage.sync.get('favorites');
+      const { favorites = [] } = await extensionApi.storage.sync.get('favorites');
       const updated = favorites.filter(f => f.id !== identifier);
-      await chrome.storage.sync.set({ favorites: updated });
+      await extensionApi.storage.sync.set({ favorites: updated });
       return updated;
     } catch (error) {
       console.error('Failed to remove from favorites:', error);
@@ -107,7 +113,7 @@ const StorageManager = {
   
   async isFavorited(identifier) {
     try {
-      const { favorites = [] } = await chrome.storage.sync.get('favorites');
+      const { favorites = [] } = await extensionApi.storage.sync.get('favorites');
       return favorites.some(f => f.id === identifier);
     } catch (error) {
       console.error('Failed to check favorite status:', error);
@@ -117,7 +123,7 @@ const StorageManager = {
   
   async getFavorites() {
     try {
-      const { favorites = [] } = await chrome.storage.sync.get('favorites');
+      const { favorites = [] } = await extensionApi.storage.sync.get('favorites');
       return favorites;
     } catch (error) {
       console.error('Failed to get favorites:', error);
@@ -129,7 +135,7 @@ const StorageManager = {
   
   async saveFilters(filters) {
     try {
-      await chrome.storage.sync.set({ filters });
+      await extensionApi.storage.sync.set({ filters });
     } catch (error) {
       console.error('Failed to save filters:', error);
     }
@@ -137,7 +143,7 @@ const StorageManager = {
   
   async getFilters() {
     try {
-      const { filters } = await chrome.storage.sync.get('filters');
+      const { filters } = await extensionApi.storage.sync.get('filters');
       return filters || this.getDefaultFilters();
     } catch (error) {
       console.error('Failed to get filters:', error);
@@ -177,14 +183,14 @@ const StorageManager = {
         return { success: false, reason: 'invalid_format' };
       }
       
-      const { favorites: existing = [] } = await chrome.storage.sync.get('favorites');
+      const { favorites: existing = [] } = await extensionApi.storage.sync.get('favorites');
       
       const existingIds = new Set(existing.map(f => f.id));
       const newItems = data.favorites.filter(f => !existingIds.has(f.id));
       
       const merged = [...existing, ...newItems].slice(0, this.MAX_FAVORITES);
       
-      await chrome.storage.sync.set({ favorites: merged });
+      await extensionApi.storage.sync.set({ favorites: merged });
       
       return { 
         success: true, 

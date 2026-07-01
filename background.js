@@ -2,11 +2,17 @@
    BACKGROUND.JS - Service Worker for Archive Roulette
    ========================================================================== */
 
-chrome.runtime.onInstalled.addListener((details) => {
+const extensionApi = globalThis.extensionApi ?? globalThis.browser ?? globalThis.chrome;
+
+if (!extensionApi) {
+  throw new Error('Archive Roulette background requires WebExtensions APIs.');
+}
+
+extensionApi.runtime.onInstalled.addListener((details) => {
   console.log('Archive Roulette installed:', details.reason);
   
   if (details.reason === 'install') {
-    chrome.storage.sync.set({
+    extensionApi.storage.sync.set({
       favorites: [],
       filters: {
         mediaType: 'all',
@@ -18,7 +24,7 @@ chrome.runtime.onInstalled.addListener((details) => {
       }
     });
     
-    chrome.storage.local.set({
+    extensionApi.storage.local.set({
       history: []
     });
     
@@ -26,11 +32,11 @@ chrome.runtime.onInstalled.addListener((details) => {
   }
 });
 
-chrome.action.onClicked.addListener(() => {
-  chrome.tabs.create({ url: 'newtab.html' });
+extensionApi.action.onClicked.addListener(() => {
+  extensionApi.tabs.create({ url: 'newtab.html' });
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+extensionApi.runtime.onMessage.addListener((message, sender, sendResponse) => {
   console.log('Message received:', message);
   sendResponse({ received: true });
 });
