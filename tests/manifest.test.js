@@ -94,3 +94,12 @@ test('extension scripts use extensionApi instead of Chrome-only extension APIs',
   assert.match(shim, /globalThis\.chrome/u);
   assert.match(shim, /globalThis\.extensionApi/u);
 });
+
+test('README documents Chrome and Firefox development flows', () => {
+  const readme = readText('README.md');
+
+  assert.match(readme, /Chrome and Firefox/u);
+  assert.match(readme, /about:debugging#\/runtime\/this-firefox/u);
+  assert.match(readme, /manifest\.firefox\.json/u);
+  assert.match(readme, /npm test/u);
+});

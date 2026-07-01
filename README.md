@@ -3,12 +3,12 @@
 **Notice:** This project was created with the assistance of GenAI tools. It should be carefully reviewed and independently inspected before being used in any production, security-sensitive, or otherwise critical context.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Chrome Extension](https://img.shields.io/badge/Platform-Chrome-green.svg)](https://www.google.com/chrome/)
+[![Browser Extension](https://img.shields.io/badge/Platform-Chrome%20and%20Firefox-green.svg)](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-orange.svg)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 
 **Browser extension for exploratory discovery of Internet Archive materials with quality filtering**
 
-A Chrome extension that transforms your new tab page into a serendipity engine for digital history. Discover random photographs, audio recordings, videos, books, vintage magazines, historical newspapers, and software from the Internet Archive's vast collections.
+A Chrome and Firefox extension that transforms your new tab page into a serendipity engine for digital history. Discover random photographs, audio recordings, videos, books, vintage magazines, historical newspapers, and software from the Internet Archive's vast collections.
 
 ![Archive Roulette Screenshot](screenshot.png)
 *Screenshot coming soon*
@@ -33,9 +33,9 @@ A Chrome extension that transforms your new tab page into a serendipity engine f
 
 ## Installation
 
-### From Source (Developer Mode)
+### Chrome From Source
 
-1. **Download** this repository (Code → Download ZIP) or clone it:
+1. **Download** this repository (Code -> Download ZIP) or clone it:
    ```bash
    git clone https://github.com/leaton79/archive-roulette.git
    ```
@@ -48,12 +48,30 @@ A Chrome extension that transforms your new tab page into a serendipity engine f
 
 5. **Open a new tab** to start exploring
 
+### Firefox From Source
+
+Firefox expects the active add-on manifest to be named `manifest.json`. For local development, copy the repository to a temporary loading folder and replace that folder's `manifest.json` with `manifest.firefox.json`.
+
+```bash
+rm -rf /tmp/archive-roulette-firefox
+mkdir -p /tmp/archive-roulette-firefox
+cp -R . /tmp/archive-roulette-firefox
+cp manifest.firefox.json /tmp/archive-roulette-firefox/manifest.json
+```
+
+Then load the temporary folder:
+
+1. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`
+2. Click **Load Temporary Add-on...**
+3. Select `/tmp/archive-roulette-firefox/manifest.json`
+4. Open a new tab to start exploring
+
 ### Updating
 
 After pulling new changes or downloading an update:
-1. Go to `chrome://extensions/`
-2. Find Archive Roulette
-3. Click the refresh icon (↻)
+
+- In Chrome, go to `chrome://extensions/`, find Archive Roulette, and click the refresh icon.
+- In Firefox, recreate `/tmp/archive-roulette-firefox` with the commands above, then reload the temporary add-on from `about:debugging#/runtime/this-firefox`.
 
 ---
 
@@ -121,15 +139,28 @@ Items are automatically excluded if they match patterns indicating:
 
 ```
 archive-roulette/
-├── manifest.json      # Chrome extension config (Manifest V3)
-├── newtab.html        # Page structure
-├── newtab.css         # Retro-archival styling
-├── newtab.js          # Application logic, API calls, filtering
-├── storage.js         # Persistence layer
-├── background.js      # Service worker
-├── icons/             # Extension icons
-├── LICENSE            # GPL-3.0
+├── manifest.json         # Chrome extension config (Manifest V3)
+├── manifest.firefox.json # Firefox add-on config (Manifest V3)
+├── newtab.html           # Page structure
+├── newtab.css            # Retro-archival styling
+├── newtab.js             # Application logic, API calls, filtering
+├── storage.js            # Persistence layer
+├── background.js         # Service worker
+├── icons/                # Extension icons
+├── LICENSE               # GPL-3.0
 └── README.md
+```
+
+---
+
+## Development
+
+Archive Roulette uses Manifest V3 with plain HTML, CSS, and JavaScript. It has no production dependencies or build step.
+
+Run the validation suite with:
+
+```bash
+npm test
 ```
 
 ---
