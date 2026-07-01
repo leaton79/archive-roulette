@@ -68,3 +68,29 @@ test('Firefox manifest declares WebExtensions new-tab support', () => {
     assertAsset(iconPath);
   }
 });
+
+test('new tab page loads local extension assets and initializes the API bridge first', () => {
+  const html = readText('newtab.html');
+  const remoteAssetTags = html.match(/<(?:script|link)\b[^>]+(?:https?:)?\/\//gu) ?? [];
+  const scriptSources = [...html.matchAll(/<script\s+src="([^"]+)"><\/script>/gu)].map((match) => match[1]);
+
+  assert.deepEqual(remoteAssetTags, []);
+  assert.deepEqual(scriptSources, ['browser-api.js', 'storage.js', 'newtab.js']);
+  assert.match(html, /<link rel="stylesheet" href="newtab\.css">/u);
+  assertAsset('browser-api.js');
+});
+
+test('extension scripts use extensionApi instead of Chrome-only extension APIs', () => {
+  for (const relativePath of ['storage.js', 'background.js']) {
+    const source = readText(relativePath);
+
+    assert.doesNotMatch(source, /\bchrome\.(storage|runtime|action|tabs)\b/u, `${relativePath} uses chrome.* directly`);
+    assert.doesNotMatch(source, /\bbrowser\.(storage|runtime|action|tabs)\b/u, `${relativePath} uses browser.* directly`);
+    assert.match(source, /\bextensionApi\b/u, `${relativePath} should use extensionApi`);
+  }
+
+  const shim = readText('browser-api.js');
+  assert.match(shim, /globalThis\.browser/u);
+  assert.match(shim, /globalThis\.chrome/u);
+  assert.match(shim, /globalThis\.extensionApi/u);
+});
